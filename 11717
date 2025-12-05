@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>射擊遊戲</title>
+<style>
+    body {
+        background: #000;
+        margin: 0;
+        overflow: hidden;
+        color: #fff;
+        text-align: center;
+        font-family: sans-serif;
+    }
+    #gameArea {
+        position: relative;
+        margin: 20px auto;
+        width: 480px;
+        height: 700px;
+        background: #111;
+        border: 2px solid #444;
+        overflow: hidden;
+    }
+    #player {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        background: #4CAF50;
+        bottom: 20px;
+        left: 220px;
+        border-radius: 5px;
+    }
+    .bullet {
+        position: absolute;
+        width: 5px;
+        height: 15px;
+        background: yellow;
+        border-radius: 2px;
+    }
+    .enemy {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        background: #e53935;
+        border-radius: 5px;
+    }
+    #scoreBoard {
+        font-size: 20px;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h2>🚀 太空射擊遊戲</h2>
+<div id="scoreBoard">分數：0 ｜ 生命：3</div>
+
+<div id="gameArea">
+    <div id="player"></div>
+</div>
+
+<script>
+const gameArea = document.getElementById("gameArea");
+const player = document.getElementById("player");
+const scoreBoard = document.getElementById("scoreBoard");
+
+let score = 0;
+let lives = 3;
+let playerX = 220;
+
+// 玩家移動
+document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") {
+        playerX -= 20;
+    } else if (e.key === "ArrowRight") {
+        playerX += 20;
+    }
+    playerX = Math.max(0, Math.min(440, playerX));
+    player.style.left = playerX + "px";
+
+    // 射擊
+    if (e.key === " " || e.code === "Space") {
+        shoot();
+    }
+});
+
+// 射擊
+function shoot() {
+    const bullet = document.createElement("div");
+    bullet.classList.add("bullet");
+    bullet.style.left = playerX + 18 + "px";
+    bullet.style.top = "640px";
+    gameArea.appendChild(bullet);
+
+    let bulletInterval = setInterval(() => {
+        let y = parseInt(bullet.style.top);
+        bullet.style.top = y - 10 + "px";
+
+        // 射中敵人檢測
+        let enemies = document.querySelectorAll(".enemy");
+        enemies.forEach(enemy => {
+            if (isColliding(bullet, enemy)) {
+                score++;
+                updateScore();
+                enemy.remove();
+                bullet.remove();
+                clearInterval(bulletInterval);
+            }
+        });
+
+        if (y < 0) {
+            bullet.remove();
+            clearInterval(bulletInterval);
+        }
+    }, 20);
+}
+
+// 產生敵人
+function spawnEnemy() {
+    const enemy = document.createElement("div");
+    enemy.classList.add("enemy");
+    enemy.style.left = Math.random() * 440 + "px";
+    enemy.style.top = "0px";
+    gameArea.appendChild(enemy);
+
+    let enemyInterval = setInterval(() => {
+        let y = parseInt(enemy.style.top);
+        enemy.style.top = y + 2 + "px";
+
+        // 碰到玩家
+        if (isColliding(enemy, player)) {
+            lives--;
+            updateScore();
+            enemy.remove();
+            clearInterval(enemyInterval);
+
+            if (lives <= 0) {
+                alert("遊戲結束！你的分數是：" + score);
+                location.reload();
+            }
+        }
+
+        if (y > 700) {
+            enemy.remove();
+            clearInterval(enemyInterval);
+        }
+    }, 16);
+}
+
+// 碰撞檢測
+function isColliding(a, b) {
+    const rect1 = a.getBoundingClientRect();
+    const rect2 = b.getBoundingClientRect();
+    return !(
+        rect1.right < rect2.left ||
+        rect1.left > rect2.right ||
+        rect1.bottom < rect2.top ||
+        rect1.top > rect2.bottom
+    );
+}
+
+// 更新分數/生命
+function updateScore() {
+    scoreBoard.textContent = `分數：${score} ｜ 生命：${lives}`;
+}
+
+// 每 1.2 秒產生一個敵人
+setInterval(spawnEnemy, 1200);
+
+</script>
+
+</body>
+</html>
