@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>踩地雷 Minesweeper</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        background: #f3f3f3;
+        height: 100vh;
+        margin: 0;
+    }
+
+    h1 { margin-bottom: 10px; }
+
+    #board {
+        display: grid;
+        background: #bbb;
+        padding: 5px;
+        border: 2px solid #888;
+        user-select: none;
+    }
+
+    .cell {
+        width: 30px;
+        height: 30px;
+        background: #ddd;
+        border: 1px solid #999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 18px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .cell.revealed {
+        background: #eee;
+        cursor: default;
+    }
+
+    .cell.flag {
+        background: #ffd36b;
+    }
+</style>
+</head>
+<body>
+
+<h1>踩地雷</h1>
+<div id="board"></div>
+
+<script>
+const rows = 10;
+const cols = 10;
+const mines = 15;
+
+let board = [];
+let minePositions = [];
+
+// 初始化棋盤
+function initBoard() {
+    const boardDiv = document.getElementById("board");
+    boardDiv.style.gridTemplateRows = `repeat(${rows}, 30px)`;
+    boardDiv.style.gridTemplateColumns = `repeat(${cols}, 30px)`;
+
+    board = [];
+    minePositions = [];
+
+    // 建立空棋盤
+    for (let r = 0; r < rows; r++) {
+        board[r] = [];
+        for (let c = 0; c < cols; c++) {
+            const cell = document.createElement("div");
+            cell.className = "cell";
+            cell.dataset.row = r;
+            cell.dataset.col = c;
+
+            cell.addEventListener("click", () => reveal(r, c));
+            cell.addEventListener("contextmenu", (e) => {
+                e.preventDefault();
+                toggleFlag(r, c);
+            });
+
+            board[r][c] = { mine: false, revealed: false, flagged: false, element: cell };
+            boardDiv.appendChild(cell);
+        }
+    }
+
+    // 隨機放地雷
+    let placed = 0;
+    while (placed < mines) {
+        let r = Math.floor(Math.random() * rows);
+        let c = Math.floor(Math.random() * cols);
+
+        if (!board[r][c].mine) {
+            board[r][c].mine = true;
+            minePositions.push([r, c]);
+            placed++;
+        }
+    }
+}
+
+function countMines(r, c) {
+    let count = 0;
+    for (let dr of [-1, 0, 1]) {
+        for (let dc of [-1, 0, 1]) {
+            if (dr === 0 && dc === 0) continue;
+            let nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                if (board[nr][nc].mine) count++;
+            }
+        }
+    }
+    return count;
+}
+
+function reveal(r, c) {
+    const cell = board[r][c];
+    if (cell.revealed || cell.flagged) return;
+
+    cell.revealed = true;
+    cell.element.classList.add("revealed");
+
+    if (cell.mine) {
+        cell.element.textContent = "💣";
+        alert("你踩到地雷了！");
+        revealAll();
+        return;
+    }
+
+    let minesAround = countMines(r, c);
+    cell.element.textContent = minesAround || "";
+
+    // 如果周圍沒有地雷 → 展開
+    if (minesAround === 0) {
+        for (let dr of [-1, 0, 1]) {
+            for (let dc of [-1, 0, 1]) {
+                let nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                    reveal(nr, nc);
+                }
+            }
+        }
+    }
+}
+
+function toggleFlag(r, c) {
+    const cell = board[r][c];
+    if (cell.revealed) return;
+
+    cell.flagged = !cell.flagged;
+    cell.element.classList.toggle("flag");
+    cell.element.textContent = cell.flagged ? "🚩" : "";
+}
+
+function revealAll() {
+    for (let [r, c] of minePositions) {
+        const cell = board[r][c];
+        cell.element.classList.add("revealed");
+        cell.element.textContent = "💣";
+    }
+}
+
+initBoard();
+</script>
+
+</body>
+</html>
