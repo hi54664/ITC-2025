@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猜數字遊戲</title>
+    <style>
+        body {
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #game {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input {
+            padding: 10px;
+            font-size: 18px;
+            width: 150px;
+            margin-top: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        #message {
+            font-size: 22px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game">
+    <h1>🎯 猜數字遊戲</h1>
+    <p>我心裡想了一個 <strong>1 ~ 100</strong> 的數字。</p>
+    <p>你能猜到嗎？</p>
+
+    <input type="number" id="guess" placeholder="輸入你的猜測" />
+    <br>
+    <button onclick="checkGuess()">猜！</button>
+
+    <div id="message"></div>
+</div>
+
+<script>
+    let answer = Math.floor(Math.random() * 100) + 1;
+    let tries = 0;
+
+    function checkGuess() {
+        const guess = Number(document.getElementById("guess").value);
+        const message = document.getElementById("message");
+        tries++;
+
+        if (!guess) {
+            message.textContent = "❗請輸入一個數字。";
+            return;
+        }
+
+        if (guess < answer) {
+            message.textContent = "太小了！再試試 🔽";
+        } else if (guess > answer) {
+            message.textContent = "太大了！再試試 🔼";
+        } else {
+            message.innerHTML = `🎉 恭喜！你猜中了！<br>總共猜了 <strong>${tries}</strong> 次！`;
+        }
+    }
+</script>
+
+</body>
+</html>
